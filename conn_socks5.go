@@ -134,6 +134,11 @@ func (p *Socks5Conn) handleRequest(req *Request) error {
 }
 
 func (p *Socks5Conn) handleUDP(req *Request) error {
+	if p.cfg.UDPAdvertisedPort <= 0 {
+		_, _ = p.conn.Write(NewReply(RepCmdNotSupported, nil).ToBytes())
+		return ErrCmdNotSupport
+	}
+
 	addrAdv := p.getUDPAdvAddr()
 	bAddr, err := NewAddrByteFromString(addrAdv)
 	if err != nil {
